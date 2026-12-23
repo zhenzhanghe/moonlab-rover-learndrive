@@ -1,0 +1,60 @@
+# Local Python environments
+.venv/
+venv/
+env/
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local editor configuration
+.vscode/
+.idea/
+
+# Environment files and private credentials
+.env
+.env.*
+!.env.example
+secrets.json
+*.key
+*.pem
+
+# Temporary files and local training logs
+/.verification_tmp/
+/verification_tmp/
+/tmp/
+/temp/
+*.tmp
+*.bak
+*.log
+/logs/
+/training_logs/
+/tensorboard/
+/wandb/
+
+# Training checkpoints and model weights
+checkpoints/*
+!checkpoints/.gitkeep
+!checkpoints/P2.06_ppo_fixed
+!checkpoints/P2.07B_ppo_randomized.zip
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+*.safetensors
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Private internal working documents
+PROGRESS.md
+MoonLab_GPT_Handoff_Guide.md
+GPT_Handoff_Guide.md

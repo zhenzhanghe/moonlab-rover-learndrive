@@ -1,0 +1,12 @@
+# Validated on Windows AMD64 with CPython 3.13.17.
+# PyTorch is installed from the official CPU wheel index:
+# https://download.pytorch.org/whl/cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==2.5.5
+matplotlib==3.11.2
+pandas==3.1.2
+torch==2.16.0+cpu
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+cloudpickle==3.1.3
+Farama-Notifications==0.0.6
