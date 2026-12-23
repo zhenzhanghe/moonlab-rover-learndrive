@@ -56,24 +56,24 @@ The central result is a measured trade-off between efficiency and reliability. F
 
 ```mermaid
 flowchart LR
-    subgraph ENV["Simulation environment"]
+    subgraph ENV[Simulation environment]
         MODEL["2D unicycle kinematics<br/>(x, y, theta) and (v, omega)"]
         GAINS["Mobility response<br/>k_v, k_omega"]
         MODEL --> GAINS
     end
 
-    subgraph CTRL["Controllers and learning"]
+    subgraph CTRL[Controllers and learning]
         CLASSICAL["Classical proportional<br/>feedback"]
         FIXED["Fixed PPO<br/>Stable-Baselines3 / CPU"]
         RANDOM["Randomized PPO<br/>Uniform gains in [0.5, 1.0]"]
     end
 
-    subgraph EVAL["Held-out evaluation"]
+    subgraph EVAL[Held-out evaluation]
         SEEDS["100 task seeds x 10 scenarios"]
         METRICS["Success, time, error, path,<br/>reward and paired outcomes"]
     end
 
-    subgraph DIAG["Mechanism diagnosis"]
+    subgraph DIAG[Mechanism diagnosis]
         GEOMETRY["Initial geometry and<br/>heading-error dynamics"]
         TRACES["Representative<br/>step traces"]
         INTERVENTION["Inference-time<br/>speed scaling"]
