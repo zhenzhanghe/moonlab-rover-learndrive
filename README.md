@@ -56,29 +56,18 @@ The central result is a measured trade-off between efficiency and reliability. F
 
 ```mermaid
 flowchart LR
-    subgraph ENV[Simulation environment]
-        MODEL["2D unicycle kinematics<br/>(x, y, theta) and (v, omega)"]
-        GAINS["Mobility response<br/>k_v, k_omega"]
-        MODEL --> GAINS
-    end
+    MODEL["Environment: 2D unicycle<br/>(x, y, theta) and (v, omega)"]
+    GAINS["Environment: mobility response<br/>k_v, k_omega"]
+    CLASSICAL["Controller: classical proportional feedback"]
+    FIXED["Learner: fixed PPO<br/>Stable-Baselines3 / CPU"]
+    RANDOM["Learner: randomized PPO<br/>Uniform gains in [0.5, 1.0]"]
+    SEEDS["Evaluation: 100 task seeds x 10 scenarios"]
+    METRICS["Evaluation: success, time, error, path,<br/>reward and paired outcomes"]
+    GEOMETRY["Diagnosis: initial geometry and<br/>heading-error dynamics"]
+    TRACES["Diagnosis: representative step traces"]
+    INTERVENTION["Diagnosis: inference-time speed scaling"]
 
-    subgraph CTRL[Controllers and learning]
-        CLASSICAL["Classical proportional<br/>feedback"]
-        FIXED["Fixed PPO<br/>Stable-Baselines3 / CPU"]
-        RANDOM["Randomized PPO<br/>Uniform gains in [0.5, 1.0]"]
-    end
-
-    subgraph EVAL[Held-out evaluation]
-        SEEDS["100 task seeds x 10 scenarios"]
-        METRICS["Success, time, error, path,<br/>reward and paired outcomes"]
-    end
-
-    subgraph DIAG[Mechanism diagnosis]
-        GEOMETRY["Initial geometry and<br/>heading-error dynamics"]
-        TRACES["Representative<br/>step traces"]
-        INTERVENTION["Inference-time<br/>speed scaling"]
-    end
-
+    MODEL --> GAINS
     GAINS -->|"observation and reward"| CLASSICAL
     GAINS -->|"observation and reward"| FIXED
     GAINS -->|"observation and reward"| RANDOM
