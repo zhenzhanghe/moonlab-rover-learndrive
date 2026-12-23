@@ -2,16 +2,14 @@
   <img src="assets/moonlab_learndrive_banner.png" alt="MoonLab-LearnDrive banner with the project title and an illustrative NASA Apollo 15 Lunar Roving Vehicle photograph" width="100%">
 </p>
 
-*Illustrative banner: adapted NASA/Marshall Space Flight Center Apollo 15 Lunar Roving Vehicle photograph, NASA Image Library ID `7022585`. It does not depict this project's simulator or physical hardware. See [image credits and usage notes](assets/IMAGE_CREDITS.md).*
-
 # MoonLab-LearnDrive
 
 ### Learning-Based Adaptive Mobility Control for Lunar Rovers
 
 <p align="center">
-  <img alt="Python 3.13.17" src="https://img.shields.io/badge/Python-3.13.17-3776AB?logo=python&logoColor=white">
-  <img alt="PyTorch 2.16.0 CPU" src="https://img.shields.io/badge/PyTorch-2.16.0%2Bcpu-EE4C2C?logo=pytorch&logoColor=white">
-  <img alt="Gymnasium 1.4.0" src="https://img.shields.io/badge/Gymnasium-1.4.0-4C6B8A">
+  <img alt="Python 3.13.17" src="https://img.shields.io/badge/Python-3.13.17-3776AB?logo=python&amp;logoColor=white">
+  <img alt="PyTorch 2.16.0 CPU" src="https://img.shields.io/badge/PyTorch-2.16.0%2Bcpu-EE4C2C?logo=pytorch&amp;logoColor=white">
+  <img alt="Gymnasium 1.4.0" src="https://img.shields.io/static/v1?label=Gymnasium&amp;message=1.4.0&amp;color=4C6B8A">
   <img alt="PPO with domain randomization" src="https://img.shields.io/badge/PPO-Domain%20Randomization-1F4E79">
   <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2E7D32">
 </p>
@@ -20,26 +18,26 @@
   <a href="#project-overview">Overview</a> |
   <a href="#research-highlights">Research highlights</a> |
   <a href="#system-architecture">Architecture</a> |
-  <a href="#key-experimental-results">Results</a> |
-  <a href="#failure-mechanism-and-speed-intervention">Failure analysis</a> |
+  <a href="#results-four-research-questions">Results</a> |
   <a href="#quick-start">Quick start</a> |
+  <a href="#reproducibility">Reproducibility</a> |
   <a href="#scientific-report-and-artifacts">Report</a>
 </p>
 
 ## Project Overview
 
-MoonLab-LearnDrive is a completed comparative study of continuous rover waypoint tracking under nominal, reduced, and degraded mobility response. It compares classical proportional feedback with fixed-condition PPO and domain-randomized PPO, then uses kinematic diagnosis to explain why learned performance collapses under severe turning degradation.
+MoonLab-LearnDrive investigates rover mobility robustness through classical feedback control, reinforcement learning, domain randomization, and controlled kinematic interventions in a two-dimensional simulation environment.
 
-The final study combines a continuous planar environment, 102,400 training timesteps per PPO model, deterministic inference, 3,000 held-out episodes, paired PPO outcomes, representative step traces, and a controlled speed intervention. All experiments use a simplified two-dimensional kinematic model.
+The study compares classical proportional feedback with fixed-condition PPO and domain-randomized PPO across nominal, reduced, severe, and boundary mobility responses. It combines a 3,000-episode held-out benchmark, paired policy outcomes, heading-error dynamics, representative step diagnostics, and a controlled forward-speed intervention.
 
-> **Scope note.** "Adaptive mobility control" is the project's research positioning. This release does not implement online gain estimation or autonomous adaptation. The Domain Randomization evaluation is a specific empirical test, not a general claim about randomization methods.
+The central result is a measured trade-off between efficiency and reliability. Fixed PPO reached the nominal goal faster than classical feedback, while classical feedback retained higher aggregate success under turning degradation. The tested Domain Randomization configuration did not improve paired success, and kinematic analysis identified turning-authority imbalance as a principal bottleneck together with a concrete intervention that recovered completion on the evaluated tasks.
 
-### Research questions
+### Research Questions
 
-1. How do fixed and domain-randomized PPO compare with classical feedback in completion, arrival efficiency, and reliability?
-2. Does the tested Domain Randomization configuration improve performance under mobility-response degradation?
-3. Which kinematic and geometric mechanisms explain learned-policy sensitivity to turning degradation?
-4. Can a mechanism-guided forward-speed adjustment mitigate failures without retraining?
+1. Which controller is more reliable under mobility degradation?
+2. Why do learned controllers fail under severe turning degradation?
+3. Can a controlled speed intervention mitigate the failure?
+4. Did domain randomization improve robustness in this experiment?
 
 ## Research Highlights
 
@@ -47,13 +45,12 @@ The final study combines a continuous planar environment, 102,400 training times
 |---|---:|
 | Controllers | **3**: Classical feedback, Fixed PPO, Randomized PPO |
 | Mobility scenarios | **10** fixed gain-response conditions |
+| Training budget | **102,400** CPU timesteps per PPO model |
 | Final held-out evaluation | **3,000 episodes** over task seeds 20000 to 20099 |
 | Paired PPO comparison | **1,000** Fixed/Randomized tasks |
 | Regression coverage | **187 passing tests** |
 | Nominal successful-episode time | **23.4% lower** for Fixed PPO than Classical feedback |
 | Severe Turning speed intervention | **100% completion** for both PPO policies at scale 0.25 |
-
-The held-out task seeds were not used for training or the training-period evaluation set. There is one training run per PPO configuration, so the task-seed count is not a count of independent training replications.
 
 ## System Architecture
 
@@ -79,7 +76,7 @@ flowchart LR
     subgraph DIAG["Mechanism diagnosis"]
         GEOMETRY["Initial geometry and<br/>heading-error dynamics"]
         TRACES["Representative<br/>step traces"]
-        INTERVENTION["Forward-speed<br/>transformation"]
+        INTERVENTION["Inference-time<br/>speed scaling"]
     end
 
     GAINS -->|"observation and reward"| CLASSICAL
@@ -98,7 +95,7 @@ flowchart LR
     INTERVENTION -.->|"same policies and tasks"| SEEDS
 ```
 
-The physical command mapping is
+The physical command mapping is:
 
 ```text
 u_v = (a_v + 1) / 2
@@ -108,13 +105,15 @@ v_actual = k_v * v_cmd
 omega_actual = k_omega * omega_cmd
 ```
 
-The model uses explicit Euler integration with the old heading, a 0.1 s step, a 0.15 m goal tolerance, and a 300-step horizon. The policy observes normalized goal distance and the sine and cosine of heading error; it does not receive the response gains directly.
+The environment uses explicit Euler integration with the old heading, a 0.1 s step, a 0.15 m goal tolerance, and a 300-step horizon. The policy observes normalized goal distance and the sine and cosine of heading error; mobility gains are applied only through the environment.
 
-## Key Experimental Results
+## Results: Four Research Questions
 
-![Overall held-out success for Classical feedback, Fixed PPO, and Randomized PPO](assets/portfolio_success_overview.png)
+### 1. Which controller is more reliable under mobility degradation?
 
-*Figure 1. Overall success across all ten final mobility scenarios. Each controller is evaluated on 1,000 held-out episodes. Values are read directly from `results/P2.08A_summary.csv`.*
+![Robustness benchmark for Classical feedback, Fixed PPO, and Randomized PPO](assets/portfolio_robustness_benchmark.png)
+
+*Figure 1. Robustness benchmark derived from `results/P2.08A_summary.csv`. Overall rates aggregate ten scenarios and 100 task seeds per scenario, giving 1,000 episodes per controller. Turning-focused scenario bars use 100 tasks per condition and show Wilson 95% intervals.*
 
 | Controller | Overall success | Ideal success | Ideal mean successful time |
 |---|---:|---:|---:|
@@ -122,57 +121,38 @@ The model uses explicit Euler integration with the old heading, a 0.1 s step, a 
 | Fixed PPO | **72.4%** | 100/100 | 3.476 s |
 | Randomized PPO | **70.6%** | 100/100 | 3.501 s |
 
-Fixed PPO reduced nominal successful-episode time by approximately 23.4%. Both PPO policies completed all 100 ideal tasks. Classical feedback retained higher aggregate reliability because it achieved 100% success in both reduced and severe turning conditions.
+Fixed PPO reduced nominal successful time by approximately 23.4%. Classical feedback achieved the highest aggregate success because it completed every final Reduced Turning and Severe Turning task. The turning-focused panel separates a nominal computational cost for the learned policy from a reliability advantage for immediate heading-error feedback under limited turning response.
 
-### Domain Randomization result
+### 2. Why do learned controllers fail under severe turning degradation?
 
-The tested domain-randomization configuration did not improve paired success:
+![Severe Turning trajectory, heading error, and control commands for representative seed 20000](assets/portfolio_failure_mechanism.png)
 
-| Pair outcome | Tasks |
-|---|---:|
-| Both success | 706 |
-| Both failure | 276 |
-| Fixed PPO only | 18 |
-| Randomized PPO only | 0 |
+*Figure 2. Representative Severe Turning diagnostics for held-out seed 20000, derived from `results/P2.08B_step_diagnostics.csv`. Classical feedback succeeds, Fixed PPO times out, and Randomized PPO leaves the workspace. The four panels align trajectory, absolute heading error, forward command, and turning command for the same pre-step transitions. This seed illustrates the diagnosed mechanism and is not a universal failure trace.*
 
-This negative result is limited to the implemented uniform support `[0.5, 1.0]^2`, the 102,400-step budget, the selected PPO configuration, and one training seed per policy. It should not be generalized to all Domain Randomization designs.
-
-### Severe Turning
-
-Severe Turning was the principal bottleneck among non-extreme mobility scenarios. Classical feedback achieved **100%**, Fixed PPO **23%**, and Randomized PPO **21%** success. All learned-policy successes in this scenario occurred with initial absolute heading error below 60 degrees. Severe Drive and Severe Both remained at 100% success for all controllers.
-
-<details>
-<summary><strong>Full eight-panel held-out validation figure</strong></summary>
-
-![Final held-out validation figure](results/P2.08A_final_validation.png)
-
-*The panels show scenario success with Wilson 95% intervals, pooled descriptive domain success, conditional successful time, mean final error over all episodes, paired time and path differences, paired outcome counts, and historical versus held-out success. Successful time excludes failed tasks. Domain pools share task seeds.*
-
-</details>
-
-Complete scenario tables, confidence intervals, and paired metrics are in the [final scientific report](docs/P2.08_final_scientific_analysis.md).
-
-## Failure Mechanism and Speed Intervention
-
-For local continuous geometry with positive goal distance, the heading error `alpha` satisfies
+For local continuous geometry with positive goal distance, heading error follows
 
 $$
-\dot\alpha=\frac{v_{\mathrm{actual}}}{d}\sin\alpha-\omega_{\mathrm{actual}},
+\dot\alpha=
+\frac{v_{\mathrm{actual}}}{d}\sin\alpha-\omega_{\mathrm{actual}},
 $$
 
-away from the `[-pi, pi)` branch discontinuity. The expression is a continuous-time diagnostic, not an exact finite difference for the discrete Euler simulator. Large heading error together with limited turning response can therefore increase heading-error magnitude while forward motion continues.
-
-For fixed nonzero commands and nonzero actual motion, the proportional turning-radius relation is
+away from the angle-wrap discontinuity. Under fixed nonzero commands and nonzero actual motion, turning radius scales as
 
 $$
-R\propto\frac{k_v}{k_\omega}\left|\frac{v_{\mathrm{cmd}}}{\omega_{\mathrm{cmd}}}\right|.
+R\propto
+\frac{k_v}{k_\omega}
+\left|\frac{v_{\mathrm{cmd}}}{\omega_{\mathrm{cmd}}}\right|.
 $$
 
-The ratio is evaluated under the same commands and mathematical conditions. It is not a unique failure predictor: policy commands, initial geometry, task duration, and state-dependent feedback also matter.
+Severe Turning preserves full forward response while reducing turning response to 0.25, expanding the commanded turning radius and limiting the policy's ability to reduce large heading errors. Across the final tasks, all learned-policy successes in Severe Turning occurred with initial absolute heading error below 60 degrees. The response ratio is an explanatory factor together with initial geometry, policy commands, task duration, and state-dependent feedback.
 
-### Controlled forward-speed mapping
+### 3. Can a controlled speed intervention mitigate the failure?
 
-The intervention scales the normalized non-negative speed, not the raw `a_v` value directly:
+![Severe Turning success under inference-time forward-speed scaling](assets/portfolio_speed_intervention.png)
+
+*Figure 3. Inference-time forward-speed scaling on the same 100 held-out Severe Turning tasks, aggregated from `results/P2.08B_intervention.csv`. Fixed PPO rises from 23% to 87% to 100%; Randomized PPO rises from 21% to 84% to 100%. Network weights and training data remain unchanged.*
+
+The intervention scales the normalized non-negative speed, not the raw action value:
 
 $$
 u_v=\frac{a_v+1}{2},\qquad
@@ -180,28 +160,39 @@ u_v'=s u_v,\qquad
 a_v'=s a_v+s-1.
 $$
 
-The angular-action component is passed through without scaling at that evaluation, `a_omega' = a_omega`. This preserves the pointwise angular-action mapping. Network weights and the deterministic inference rule remain unchanged, but scaling forward motion changes later states, so later angular-action values and the complete angular-command sequence may differ across scales.
+At each policy evaluation, the angular-action component is passed through unchanged, `a_omega' = a_omega`. Because scaled forward motion changes later states, later angular actions and the complete angular-command sequence can differ. At scale 0.25, the effective responses become `(0.25 k_v, k_omega) = (0.25, 0.25)`, equivalent to Severe Both under the linear gain model. The experiment demonstrates a diagnostic control mechanism on the evaluated task set; it does not retrain the policy or implement autonomous adaptation.
 
-![Severe Turning success under the controlled forward-speed intervention](assets/portfolio_speed_intervention.png)
+### 4. Did domain randomization improve robustness in this experiment?
 
-*Figure 2. Success on the same 100 held-out Severe Turning tasks for scales 1.0, 0.5, and 0.25. Fixed PPO rises from 23% to 87% to 100%; Randomized PPO rises from 21% to 84% to 100%. Values are aggregated directly from `results/P2.08B_intervention.csv`.*
+![Paired Fixed and Randomized PPO outcome matrix](assets/portfolio_paired_evaluation.png)
 
-At scale 0.25, the effective forward response becomes `0.25 k_v`, producing `(k_v, k_omega)=(0.25, 0.25)`, equivalent to Severe Both under the linear gain model. This experiment is a fixed diagnostic transformation on tasks already used in final evaluation. It does not establish online adaptation, gain estimation, retraining, or independent generalization of a new policy.
+*Figure 4. Mutually exclusive outcomes for 1,000 paired final evaluation tasks, derived from `results/P2.08A_paired.csv`: 706 both-success, 18 Fixed-only success, 0 Randomized-only success, and 276 both-failure tasks.*
+
+The tested Domain Randomization configuration produced no paired success-rate improvement. Fixed PPO succeeded alone in 18 tasks, while Randomized PPO produced no task that Fixed PPO failed. Its overall rate was 70.6% compared with 72.4% for Fixed PPO. This negative result applies to the implemented uniform training support `[0.5, 1.0]^2`, the 102,400-step budget, the selected PPO configuration, and one training seed per policy.
+
+### Full Scientific Figures
 
 <details>
-<summary><strong>Full eight-panel failure and physical-boundary analysis</strong></summary>
+<summary><strong>Held-out validation: complete eight-panel analysis</strong></summary>
+
+![Final held-out validation figure](results/P2.08A_final_validation.png)
+
+*Scenario and domain success, conditional successful time, final error over all episodes, paired time and path differences, paired outcomes, and historical versus held-out comparison. Successful time excludes failed tasks; domain pools share task seeds.*
+
+</details>
+
+<details>
+<summary><strong>Failure diagnosis: complete eight-panel analysis</strong></summary>
 
 ![Failure mechanism and physical-boundary diagnostics](results/P2.08B_failure_analysis.png)
 
-*The panels show failure outcomes, finite positive response ratios, initial-heading bins, representative trajectories, time-domain commands, heading-error diagnostics, speed-intervention outcomes, and the geometrically reachable No Turning case at seed 20002. The finite-ratio panel omits zero and infinite endpoints.*
+*Failure outcomes, finite positive response ratios, initial-heading bins, representative trajectories, commands, heading-error diagnostics, speed-intervention outcomes, and the geometrically reachable No Turning case at seed 20002.*
 
 </details>
 
 ## Quick Start
 
-The validated runtime is Windows AMD64 with CPython 3.13.17, CPU-only PyTorch 2.16.0, and the pinned packages in `requirements.txt`. The repository does not depend on the parent MoonLab workspace. A fresh project-local `.venv` and dependency resolution were exercised during final review; the complete public-index download was not completed because external network throughput was insufficient. The exact scope is recorded in the engineering acceptance report.
-
-Clone the public repository and create a project-local environment:
+The validated runtime is Windows AMD64 with CPython 3.13.17, CPU-only PyTorch 2.16.0, and the pinned packages in `requirements.txt`. The repository operates independently of the parent MoonLab workspace. A fresh project-local `.venv` and dependency resolution were exercised during acceptance; the complete public-index download was limited by external network throughput. Scope details are recorded in the engineering acceptance report.
 
 ```powershell
 git clone https://github.com/zhenzhanghe/moonlab-rover-learndrive.git
@@ -210,11 +201,7 @@ cd moonlab-rover-learndrive
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
-```
 
-Run the complete regression suite and a lightweight CPU demo:
-
-```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -p "test_*.py" -v
 
 $env:MPLBACKEND = "Agg"
@@ -239,15 +226,15 @@ $env:MPLBACKEND = "Agg"
 Remove-Item Env:MPLBACKEND
 ```
 
-Generate the two README figures from the accepted CSV files:
+Generate the four focused README figures from accepted CSV records:
 
 ```powershell
 .\.venv\Scripts\python.exe -B visualize_portfolio.py
 ```
 
-Evaluation and visualization scripts overwrite generated outputs in `results/` or `assets/`. Run them in a copied repository when the archived evidence must remain unchanged. Full training is much longer and replaces checkpoint files; it is not required for accepted evaluation.
+Evaluation and visualization scripts overwrite generated outputs in `results/` or `assets/`. Run them in a copied repository when the archived evidence must remain unchanged. Full training is longer and replaces checkpoint files; it is not required for accepted evaluation.
 
-The final regression suite contains **187 tests**. The complete test command, environment versions, isolated reproduction results, checkpoint hashes, and fresh-environment installation audit are recorded in the [engineering acceptance report](docs/P2_ENGINEERING_ACCEPTANCE_REPORT.md).
+The final regression suite contains **187 tests**. Environment versions, standalone reproduction, checkpoint hashes, and the fresh-environment audit are recorded in the [engineering acceptance report](docs/P2_ENGINEERING_ACCEPTANCE_REPORT.md).
 
 ## Scientific Report and Artifacts
 
@@ -277,7 +264,7 @@ Core accepted artifacts:
 |-- LICENSE             MIT License
 |-- assets/             Banner, image credits, and CSV-derived portfolio figures
 |-- checkpoints/        Two accepted PPO model artifacts
-|-- docs/               Scientific report and engineering audits
+|-- docs/               Scientific report and engineering acceptance
 |-- results/            Accepted CSV records and scientific figures
 |-- tests/              187-test regression suite
 |-- kinematics.py       Planar state transitions
@@ -296,9 +283,11 @@ Core accepted artifacts:
 
 ## Research Scope and Future Directions
 
-The results apply to one simplified two-dimensional kinematic simulator with ten configured mobility scenarios. They do not establish cross-training-seed stability across the continuous gain space, autonomous gain estimation, wheel-soil dynamics, localization uncertainty, or physical lunar performance.
+The benchmark uses a simplified two-dimensional kinematic simulator with ten configured mobility scenarios. The 100 held-out evaluation seeds measure new task geometries; each PPO configuration has one training seed, so the study does not estimate training-seed variance. Wilson intervals condition on the evaluated policy, domain pools share task seeds, and successful time is conditional on success.
 
-Constructive next studies include multi-seed PPO training, continuous gain-space evaluation, risk-sensitive randomization objectives, online mobility-response estimation, adaptive speed regulation, hybrid feedback and learned control, and higher-fidelity dynamics after the planar benchmark is stable.
+The speed intervention is a controlled inference-time transformation on tasks already used in final evaluation. It is not online gain estimation, autonomous adaptation, or independent generalization of a new policy. The simulator does not model wheel-soil dynamics, localization uncertainty, actuator delay, or physical lunar hardware.
+
+The benchmark provides a controlled setting for studying interactions among feedback, learned control, mobility-response shifts, and mechanism-guided regulation. Useful extensions include multi-seed PPO training, continuous gain-space evaluation, risk-sensitive randomization objectives, online mobility-response estimation, adaptive velocity regulation, hybrid feedback and learned control, and higher-fidelity dynamics once the planar benchmark is established.
 
 ## MoonLab Series
 
@@ -308,10 +297,14 @@ Constructive next studies include multi-seed PPO training, continuous gain-space
 | [MoonLab Lunar Rover SafeRoute](https://github.com/zhenzhanghe/moonlab-rover-saferoute) | BFS, Dijkstra, A*, synthetic risk maps, benchmark statistics |
 | **MoonLab-LearnDrive** | Continuous control, PPO, Domain Randomization, held-out evaluation, failure diagnosis, intervention |
 
+## Image Credits
+
+The banner uses an adapted NASA/Marshall Space Flight Center Apollo 15 Lunar Roving Vehicle photograph, NASA Image Library ID `7022585`. Source, attribution, usage conditions, and modifications are documented in [IMAGE_CREDITS.md](assets/IMAGE_CREDITS.md).
+
 ## Author
 
 Created by **Zhenzhang (Forrest) He** as part of the MoonLab robotics research portfolio.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE). The illustrative NASA source photograph remains subject to the usage notes in [assets/IMAGE_CREDITS.md](assets/IMAGE_CREDITS.md).
+This project is licensed under the [MIT License](LICENSE). The NASA source photograph remains subject to the usage notes in [assets/IMAGE_CREDITS.md](assets/IMAGE_CREDITS.md).
