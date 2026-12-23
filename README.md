@@ -21,6 +21,7 @@
   <a href="#results-four-research-questions">Results</a> |
   <a href="#quick-start">Quick start</a> |
   <a href="#reproducibility">Reproducibility</a> |
+  <a href="#moonlab-research-journey">Research journey</a> |
   <a href="#scientific-report-and-artifacts">Report</a>
 </p>
 
@@ -59,8 +60,8 @@ flowchart LR
     MODEL["Environment: 2D unicycle<br/>(x, y, theta) and (v, omega)"]
     GAINS["Environment: mobility response<br/>k_v, k_omega"]
     CLASSICAL["Controller: classical proportional feedback"]
-    FIXED["Learner: fixed PPO<br/>Stable-Baselines3 / CPU"]
-    RANDOM["Learner: randomized PPO<br/>Uniform gains in [0.5, 1.0]"]
+    FIXED["Learning policy: fixed PPO<br/>Stable-Baselines3 / CPU"]
+    RANDOM["Learning policy: randomized PPO<br/>Uniform gains in [0.5, 1.0]"]
     SEEDS["Evaluation: 100 task seeds x 10 scenarios"]
     METRICS["Evaluation: success, time, error, path,<br/>reward and paired outcomes"]
     GEOMETRY["Diagnosis: initial geometry and<br/>heading-error dynamics"]
@@ -278,13 +279,23 @@ The speed intervention is a controlled inference-time transformation on tasks al
 
 The benchmark provides a controlled setting for studying interactions among feedback, learned control, mobility-response shifts, and mechanism-guided regulation. Useful extensions include multi-seed PPO training, continuous gain-space evaluation, risk-sensitive randomization objectives, online mobility-response estimation, adaptive velocity regulation, hybrid feedback and learned control, and higher-fidelity dynamics once the planar benchmark is established.
 
-## MoonLab Series
+## MoonLab Research Journey
 
-| Project | Research focus |
-|---|---|
-| [MoonLab Rover 101](https://github.com/zhenzhanghe/moonlab-rover-101) | Python, grid motion, obstacle and boundary validation, trajectory visualization |
-| [MoonLab Lunar Rover SafeRoute](https://github.com/zhenzhanghe/moonlab-rover-saferoute) | BFS, Dijkstra, A*, synthetic risk maps, benchmark statistics |
-| **MoonLab-LearnDrive** | Continuous control, PPO, Domain Randomization, held-out evaluation, failure diagnosis, intervention |
+**From foundational robotics to robot learning and robust control**
+
+![MoonLab Research Journey roadmap connecting foundational grid simulation, risk-aware autonomous navigation, and robot learning for robust rover control](assets/moonlab_research_journey.png)
+
+*Completed research progression built from the accepted P0 grid result, P1 path-planning comparison, and P2 robustness benchmark.*
+
+MoonLab developed as a progressive research sequence. **P0: MoonLab Rover 101** established grid-based motion modeling, simulation, obstacle and boundary validation, and trajectory visualization. **P1: MoonLab Lunar Rover SafeRoute** extended these foundations to autonomous graph search with BFS, Dijkstra, and A*, risk-aware route costs, and comparative multi-map evaluation. **P2: MoonLab-LearnDrive** moves to continuous rover control, comparing classical feedback with fixed and domain-randomized PPO, evaluating robustness through held-out experiments, diagnosing severe turning degradation, and testing a controlled inference-time speed intervention.
+
+The three repositories remain independent studies. Together, they define a research direction toward reliable autonomous robotic systems that connect planning, feedback control, reinforcement learning, and systematic failure analysis. Integrating these capabilities into one validated robotic architecture is a long-term research objective rather than a completed capability.
+
+**Completed projects**
+
+- [P0: MoonLab Rover 101](https://github.com/zhenzhanghe/moonlab-rover-101): deterministic grid simulation, motion validation, and trajectory visualization.
+- [P1: MoonLab Lunar Rover SafeRoute](https://github.com/zhenzhanghe/moonlab-rover-saferoute): risk-aware graph planning and comparative navigation benchmarks.
+- [P2: MoonLab-LearnDrive](https://github.com/zhenzhanghe/moonlab-rover-learndrive): learning-based continuous control, robustness evaluation, failure diagnosis, and controlled intervention.
 
 ## Image Credits
 
