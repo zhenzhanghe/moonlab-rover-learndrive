@@ -306,8 +306,9 @@ def main():
                 font=future_title_font,
                 fill=WHITE,
             )
+        bullet_start = y1 + (106 if len(title_lines) > 1 else 88)
         for index, bullet in enumerate(bullets):
-            cy = y1 + 88 + index * 43
+            cy = bullet_start + index * 43
             draw.ellipse((x1 + 204, cy - 5, x1 + 214, cy + 5), fill=accent)
             draw.text((x1 + 228, cy - 13), bullet, font=bullet_font, fill=TEXT)
 
