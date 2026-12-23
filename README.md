@@ -22,6 +22,7 @@
   <a href="#quick-start">Quick start</a> |
   <a href="#reproducibility">Reproducibility</a> |
   <a href="#moonlab-research-journey">Research journey</a> |
+  <a href="#long-term-research-vision">Research vision</a> |
   <a href="#scientific-report-and-artifacts">Report</a>
 </p>
 
@@ -266,6 +267,7 @@ Core accepted artifacts:
 |-- evaluate_*.py       Robustness and final validation
 |-- analyze_failures.py Failure mechanism and intervention
 |-- compose_portfolio_banner.py  Publication banner composition
+|-- compose_research_vision.py   Research vision graphic generation
 `-- visualize_portfolio.py README figure generation
 ```
 
@@ -289,13 +291,25 @@ The benchmark provides a controlled setting for studying interactions among feed
 
 MoonLab developed as a progressive research sequence. **P0: MoonLab Rover 101** established grid-based motion modeling, simulation, obstacle and boundary validation, and trajectory visualization. **P1: MoonLab Lunar Rover SafeRoute** extended these foundations to autonomous graph search with BFS, Dijkstra, and A*, risk-aware route costs, and comparative multi-map evaluation. **P2: MoonLab-LearnDrive** moves to continuous rover control, comparing classical feedback with fixed and domain-randomized PPO, evaluating robustness through held-out experiments, diagnosing severe turning degradation, and testing a controlled inference-time speed intervention.
 
-The three repositories remain independent studies. Together, they define a research direction toward reliable autonomous robotic systems that connect planning, feedback control, reinforcement learning, and systematic failure analysis. Integrating these capabilities into one validated robotic architecture is a long-term research objective rather than a completed capability.
+The three repositories remain independent studies. Each records a distinct completed layer of motion modeling, navigation planning, and learning-enabled control. Together they provide methodological foundations for the long-term research vision described below.
 
 **Completed projects**
 
 - [P0: MoonLab Rover 101](https://github.com/zhenzhanghe/moonlab-rover-101): deterministic grid simulation, motion validation, and trajectory visualization.
 - [P1: MoonLab Lunar Rover SafeRoute](https://github.com/zhenzhanghe/moonlab-rover-saferoute): risk-aware graph planning and comparative navigation benchmarks.
 - [P2: MoonLab-LearnDrive](https://github.com/zhenzhanghe/moonlab-rover-learndrive): learning-based continuous control, robustness evaluation, failure diagnosis, and controlled intervention.
+
+## Long-Term Research Vision
+
+**Reliable Autonomous Robotics for Lunar Infrastructure and Space Exploration**
+
+![MoonLab Research Vision framework connecting completed research foundations, reliable autonomous robotic systems, future research directions, and long-term lunar infrastructure and space exploration goals](assets/moonlab_research_vision.png)
+
+*Conceptual research framework. Completed P0-P2 foundations support the unifying objective of Reliable Autonomous Robotic Systems. Space exploration robotics, autonomous construction, and multi-robot coordination are future research directions rather than existing validated systems.*
+
+MoonLab's long-term research vision is to advance reliable autonomous robotic systems for lunar infrastructure development and space exploration. Building on completed foundations in motion modeling, autonomous navigation, robot learning, reinforcement learning, and robust control, this direction extends toward space exploration robotics, autonomous construction robotics, and swarm intelligence and multi-robot coordination.
+
+The broader scientific ambition is to investigate how learning, planning, feedback control, robustness evaluation, systematic failure analysis, and collective intelligence can support reliable robotic operations in challenging extraterrestrial environments. This research direction aims to provide foundations for autonomous lunar construction, infrastructure development, and sustained space exploration. These themes describe future research aspirations rather than systems already developed or experimentally validated.
 
 ## Image Credits
 
